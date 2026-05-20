@@ -1,22 +1,16 @@
 #include "mainwindow.h"
 
 #include <QApplication>
-#include <QLocale>
+#include <QSettings>
 #include <QTranslator>
 
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-    QTranslator translator;
-    const QStringList uiLanguages = QLocale::system().uiLanguages();
-    for (const QString &locale : uiLanguages) {
-        const QString baseName = "hex_to_jpg_" + QLocale(locale).name();
-        if (translator.load(":/i18n/" + baseName)) {
-            a.installTranslator(&translator);
-            break;
-        }
-    }
+    QCoreApplication::setOrganizationName("HexToJpg");
+    QCoreApplication::setApplicationName("hex_to_jpg");
+
     MainWindow w;
     w.show();
     return QCoreApplication::exec();

@@ -1,8 +1,11 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include <QApplication>
+#include <QDir>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QSettings>
 #include <QTextStream>
 
 MainWindow::MainWindow(QWidget *parent)
@@ -15,12 +18,38 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->browseOutputBtn, &QPushButton::clicked, this, &MainWindow::onBrowseOutput);
     connect(ui->convertBtn, &QPushButton::clicked, this, &MainWindow::onConvert);
 
+    connect(ui->actionEnglish, &QAction::triggered, this, [this]() { switchTranslator(QString()); });
+    connect(ui->actionChinese, &QAction::triggered, this, [this]() { switchTranslator("zh_CN"); });
+
     ui->logEdit->setPlaceholderText(tr("Ready."));
+
+    QSettings settings;
+    const QString savedLang = settings.value("language").toString();
+    if (!savedLang.isEmpty())
+        switchTranslator(savedLang);
+    else if (QLocale::system().name().startsWith("zh"))
+        switchTranslator("zh_CN");
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::switchTranslator(const QString &locale)
+{
+    qApp->removeTranslator(&m_translator);
+
+    if (!locale.isEmpty()) {
+        if (m_translator.load(":/i18n/hex_to_jpg_" + locale))
+            qApp->installTranslator(&m_translator);
+    }
+
+    ui->retranslateUi(this);
+    ui->logEdit->setPlaceholderText(tr("Ready."));
+
+    QSettings settings;
+    settings.setValue("language", locale);
 }
 
 void MainWindow::onBrowseInput()
@@ -46,7 +75,6 @@ void MainWindow::onConvert()
         return;
     }
 
-    // Read and clean hex string
     QFile inFile(inputPath);
     if (!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         log(tr("Failed to open input: %1").arg(inFile.errorString()));
@@ -61,24 +89,20 @@ void MainWindow::onConvert()
         return;
     }
 
-    // Pad odd length
     if (hexStr.length() % 2 != 0)
         hexStr += u'f';
 
     const QByteArray byteData = QByteArray::fromHex(hexStr.toUtf8());
 
-    // Determine output suffix
     QString suffix;
     const int comboIndex = ui->formatCombo->currentIndex();
     if (comboIndex == 0) {
-        // Auto detect
         suffix = detectFormat(byteData);
         log(tr("Auto-detected format: %1").arg(suffix));
     } else {
-        suffix = ui->formatCombo->currentText(); // e.g. ".jpg"
+        suffix = ui->formatCombo->currentText();
     }
 
-    // Build output path
     QString outputDir = ui->outputDirEdit->text().trimmed();
     if (outputDir.isEmpty())
         outputDir = QFileInfo(inputPath).absolutePath();
@@ -103,30 +127,24 @@ QString MainWindow::detectFormat(const QByteArray &data) const
     if (data.size() < 4)
         return ".bin";
 
-    // JPEG: FF D8 FF
     if (data.size() >= 3 && (unsigned char)data[0] == 0xFF
         && (unsigned char)data[1] == 0xD8 && (unsigned char)data[2] == 0xFF)
         return ".jpg";
 
-    // PNG: 89 50 4E 47
     if (data.size() >= 4 && (unsigned char)data[0] == 0x89
         && data.mid(1, 3) == "PNG")
         return ".png";
 
-    // GIF: 47 49 46 38
     if (data.size() >= 4 && data.startsWith("GIF8"))
         return ".gif";
 
-    // BMP: 42 4D
     if (data.size() >= 2 && data[0] == 'B' && data[1] == 'M')
         return ".bmp";
 
-    // WebP: RIFF....WEBP
     if (data.size() >= 12 && data.startsWith("RIFF")
         && data.mid(8, 4) == "WEBP")
         return ".webp";
 
-    // ICO: 00 00 01 00
     if (data.size() >= 4 && (unsigned char)data[0] == 0x00
         && (unsigned char)data[1] == 0x00
         && (unsigned char)data[2] == 0x01

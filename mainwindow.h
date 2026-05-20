@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QTranslator>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -17,6 +18,8 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+    void switchTranslator(const QString &locale);
+
 private slots:
     void onBrowseInput();
     void onBrowseOutput();
@@ -27,5 +30,6 @@ private:
     void log(const QString &msg);
 
     Ui::MainWindow *ui;
+    QTranslator m_translator;
 };
 #endif // MAINWINDOW_H
