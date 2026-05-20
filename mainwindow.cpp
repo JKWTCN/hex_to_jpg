@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 
 #include <QApplication>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
 #include <QMessageBox>
@@ -20,6 +21,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(ui->actionEnglish, &QAction::triggered, this, [this]() { switchTranslator(QString()); });
     connect(ui->actionChinese, &QAction::triggered, this, [this]() { switchTranslator("zh_CN"); });
+    connect(ui->actionAbout, &QAction::triggered, this, &MainWindow::onAbout);
 
     ui->logEdit->setPlaceholderText(tr("Ready."));
 
@@ -152,6 +154,15 @@ QString MainWindow::detectFormat(const QByteArray &data) const
         return ".ico";
 
     return ".bin";
+}
+
+void MainWindow::onAbout()
+{
+    QMessageBox::about(this, tr("About Hex to Image"),
+        tr("<h3>Hex to Image</h3>"
+           "<p>A tool that converts hexadecimal data to image files.</p>"
+           "<p>Supported formats: JPG, PNG, GIF, BMP, WEBP, ICO</p>"
+           "<p><a href=\"https://github.com/JKWTCN/hex_to_jpg\">GitHub</a></p>"));
 }
 
 void MainWindow::log(const QString &msg)

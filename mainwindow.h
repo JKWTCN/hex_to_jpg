@@ -24,6 +24,7 @@ private slots:
     void onBrowseInput();
     void onBrowseOutput();
     void onConvert();
+    void onAbout();
 
 private:
     QString detectFormat(const QByteArray &data) const;

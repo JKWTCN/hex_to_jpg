@@ -55,6 +55,18 @@
     <source>&amp;Language</source>
     <translation>语言(&amp;L)</translation>
   </message>
+  <message>
+    <source>About</source>
+    <translation>关于</translation>
+  </message>
+  <message>
+    <source>About Hex to Image</source>
+    <translation>关于 Hex 转图片</translation>
+  </message>
+  <message>
+    <source>&lt;h3&gt;Hex to Image&lt;/h3&gt;&lt;p&gt;A tool that converts hexadecimal data to image files.&lt;/p&gt;&lt;p&gt;Supported formats: JPG, PNG, GIF, BMP, WEBP, ICO&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/JKWTCN/hex_to_jpg&quot;&gt;GitHub&lt;/a&gt;&lt;/p&gt;</source>
+    <translation>&lt;h3&gt;Hex 转图片&lt;/h3&gt;&lt;p&gt;将十六进制数据转换为图片文件的工具。&lt;/p&gt;&lt;p&gt;支持格式：JPG、PNG、GIF、BMP、WEBP、ICO&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/JKWTCN/hex_to_jpg&quot;&gt;GitHub&lt;/a&gt;&lt;/p&gt;</translation>
+  </message>
 </context>
 <context>
   <name>MainWindow</name>
